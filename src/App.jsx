@@ -25,38 +25,10 @@ const MEALS=['Breakfast','Lunch','Snacks','Dinner'];
 const calc=(f,q)=>{const x=Number(q||0)/f.base;return{calories:f.kcal*x,protein:f.p*x,carbs:f.c*x,fat:f.f*x}};
 const today=()=>new Date().toISOString().slice(0,10);
 const round=n=>Math.round(n);
-const EMAIL_LIMIT=5;
-const EMAIL_WINDOW_MS=24*60*60*1000;
-const HOURLY_EMAIL_LIMIT=2;
-const HOURLY_WINDOW_MS=60*60*1000;
-const emailHistoryKey=email=>'ft-email-requests:'+email.trim().toLowerCase();
-function getEmailRequestTimes(email,windowMs=EMAIL_WINDOW_MS){
- try{return (JSON.parse(localStorage.getItem(emailHistoryKey(email))||'[]')).filter(t=>Number.isFinite(t)&&Date.now()-t<windowMs)}
- catch{return []}
-}
-function getEmailLimitMessage(email){
- const hourly=getEmailRequestTimes(email,HOURLY_WINDOW_MS);
- if(hourly.length>=HOURLY_EMAIL_LIMIT){
-  const unlockAt=Math.min(...hourly)+HOURLY_WINDOW_MS;
-  return 'You have used both email requests tracked by this browser in the last hour. Please try again after '+new Date(unlockAt).toLocaleTimeString()+'.';
- }
- const daily=getEmailRequestTimes(email);
- if(daily.length>=EMAIL_LIMIT){
-  const unlockAt=Math.min(...daily)+EMAIL_WINDOW_MS;
-  return 'You have reached the limit of 5 email requests in 24 hours. Please try again after '+new Date(unlockAt).toLocaleString()+'.';
- }
- return '';
-}
-function recordEmailRequest(email){
- const times=getEmailRequestTimes(email);
- times.push(Date.now());
- localStorage.setItem(emailHistoryKey(email),JSON.stringify(times));
- return times;
-}
-function getEmailQuotaMessage(email){
- const used=getEmailRequestTimes(email,HOURLY_WINDOW_MS).length;
- const remaining=Math.max(0,HOURLY_EMAIL_LIMIT-used);
- return remaining+' email request'+(remaining===1?'':'s')+' left in this browser’s hourly tracker. Supabase’s project-wide limit is shared, so actual availability may be lower.';
+function identifierToInternalEmail(identifier){
+ const normalized=identifier.trim().toLowerCase();
+ const hex=Array.from(new TextEncoder().encode(normalized),byte=>byte.toString(16).padStart(2,'0')).join('');
+ return 'ft_'+hex+'@login.foodtrack.invalid';
 }
 
 export default function App(){
@@ -65,7 +37,7 @@ export default function App(){
  const [entries,setEntries]=useState(()=>JSON.parse(localStorage.getItem('ft-entries')||'[]'));
  const [customFoods,setCustomFoods]=useState(()=>JSON.parse(localStorage.getItem('ft-custom')||'[]'));
  const [session,setSession]=useState(null),[authReady,setAuthReady]=useState(!isSupabaseConfigured),[cloudReady,setCloudReady]=useState(!isSupabaseConfigured);
- const [authMode,setAuthMode]=useState('login'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[authError,setAuthError]=useState(''),[authMessage,setAuthMessage]=useState(''),[verificationPending,setVerificationPending]=useState(false),[cloudError,setCloudError]=useState('');
+ const [authMode,setAuthMode]=useState('login'),[identifier,setIdentifier]=useState(''),[password,setPassword]=useState(''),[authError,setAuthError]=useState(''),[authMessage,setAuthMessage]=useState(''),[cloudError,setCloudError]=useState('');
  const [meal,setMeal]=useState('Breakfast'),[foodId,setFoodId]=useState('oats'),[qty,setQty]=useState('50'),[search,setSearch]=useState('');
  const [tab,setTab]=useState('Today'),[modal,setModal]=useState(false);
  const [custom,setCustom]=useState({name:'',unit:'g',calories:'',protein:'',carbs:'',fat:''});
@@ -83,15 +55,24 @@ export default function App(){
  async function add(e){e.preventDefault();if(!(Number(qty)>0))return;const entry={id:crypto.randomUUID(),date,meal,name:selected.name,qty:Number(qty),unit:selected.unit,n:preview};setEntries(a=>[entry,...a]);if(session){const {error}=await supabase.from('food_logs').insert({id:entry.id,user_id:session.user.id,log_date:entry.date,meal:entry.meal,food_name:entry.name,quantity:entry.qty,unit:entry.unit,nutrition:entry.n});if(error)setCloudError('Saved on this device; cloud save failed: '+error.message)}}
  async function saveCustom(e){e.preventDefault();if(!custom.name.trim()||!['calories','protein','carbs','fat'].every(k=>custom[k]!==''&&Number(custom[k])>=0))return;const f={id:crypto.randomUUID(),name:custom.name.trim(),group:'Custom',unit:custom.unit,base:custom.unit==='piece'?1:100,kcal:+custom.calories,p:+custom.protein,c:+custom.carbs,f:+custom.fat};setCustomFoods(a=>[...a,f]);if(session){const {error}=await supabase.from('custom_foods').upsert({id:f.id,user_id:session.user.id,name:f.name,unit:f.unit,base:f.base,calories:f.kcal,protein:f.p,carbs:f.c,fat:f.f},{onConflict:'user_id,name'});if(error)setCloudError('Saved on this device; cloud save failed: '+error.message)}setFoodId(f.id);setQty(f.unit==='piece'?'1':'100');setModal(false);setCustom({name:'',unit:'g',calories:'',protein:'',carbs:'',fat:''})}
  async function removeEntry(id){setEntries(a=>a.filter(x=>x.id!==id));if(session){const {error}=await supabase.from('food_logs').delete().eq('id',id);if(error)setCloudError('Could not sync deletion: '+error.message)}}
- async function submitAuth(e){e.preventDefault();setAuthError('');setAuthMessage('');setVerificationPending(false);if(authMode==='signup'){const limitMessage=getEmailLimitMessage(email);if(limitMessage){setVerificationPending(true);setAuthMessage(limitMessage);return}recordEmailRequest(email)}const action=authMode==='login'?supabase.auth.signInWithPassword({email,password}):supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});const {data,error}=await action;if(error){if(authMode==='login'&&(error.message||'').toLowerCase().includes('email not confirmed')){setVerificationPending(true);setAuthMessage('Your account exists, but your email is not verified yet. Resend the confirmation email below.');return}if((error.message||'').toLowerCase().includes('rate limit')){setAuthError('Supabase has reached its shared email-sending limit for this project. Please try again in about 1 hour. Requests made by other users may also use this shared allowance.');return}setAuthError(error.message);return}if(authMode==='signup'&&!data.session){setVerificationPending(true);setAuthMessage(getEmailLimitMessage(email)||'Account created! Check your inbox and confirm your email before signing in. '+getEmailQuotaMessage(email));}else setAuthMessage('Authentication successful.')}
- async function resendVerification(){setAuthError('');setAuthMessage('');const limitMessage=getEmailLimitMessage(email);if(limitMessage){setAuthMessage(limitMessage);return}recordEmailRequest(email);const {error}=await supabase.auth.resend({type:'signup',email,options:{emailRedirectTo:window.location.origin}});if(error){if((error.message||'').toLowerCase().includes('rate limit'))setAuthError('Supabase has reached its shared email-sending limit for this project. Please try again in about 1 hour. Requests made by other users may also use this shared allowance.');else setAuthError(error.message)}else setAuthMessage(getEmailLimitMessage(email)||'A new confirmation email has been sent. Check your inbox and Spam folder.')}
+ async function submitAuth(e){
+  e.preventDefault();setAuthError('');setAuthMessage('');
+  const cleanIdentifier=identifier.trim();
+  if(!/^[a-zA-Z0-9+_.-]{3,50}$/.test(cleanIdentifier)){setAuthError('Use 3–50 characters: letters, numbers, or . _ + -');return}
+  const email=identifierToInternalEmail(cleanIdentifier);
+  const action=authMode==='login' ? supabase.auth.signInWithPassword({email,password}) : supabase.auth.signUp({email,password,options:{data:{login_identifier:cleanIdentifier}}});
+  const {data,error}=await action;
+  if(error){setAuthError(error.message);return}
+  if(authMode==='signup'&&!data.session){setAuthError('Account creation needs email confirmation disabled in Supabase Auth settings. FoodTrack will not send or use email.');return}
+  setAuthMessage('Account ready.');
+ }
  async function signOut(){await supabase.auth.signOut();setEntries([]);setCustomFoods([])}
  if(isSupabaseConfigured&&(!authReady||session&&!cloudReady))return <div className="auth-shell"><section className="auth-card"><span className="logo">F</span><h1>FoodTrack</h1><p>{authReady?'Loading your food diary…':'Connecting securely…'}</p></section></div>;
- if(isSupabaseConfigured&&!session)return <div className="auth-shell"><form className="auth-card" onSubmit={submitAuth}><span className="logo">F</span><h1>FoodTrack</h1><p>Sign in to keep your food diary synced across devices.</p><div className="auth-tabs"><button type="button" className={authMode==='login'?'chosen':''} onClick={()=>{setAuthMode('login');setAuthError('');setAuthMessage('');setVerificationPending(false)}}>Sign in</button><button type="button" className={authMode==='signup'?'chosen':''} onClick={()=>{setAuthMode('signup');setAuthError('');setAuthMessage('');setVerificationPending(false)}}>Create account</button></div><label>EMAIL</label><input className="field" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/><label>PASSWORD</label><input className="field" type="password" minLength="6" autoComplete={authMode==='login'?'current-password':'new-password'} required value={password} onChange={e=>setPassword(e.target.value)}/>{authError&&<p className="auth-error">{authError}</p>}{authMessage&&<p className="auth-message">{authMessage}</p>}{verificationPending&&<button type="button" className="resend-button" onClick={resendVerification}>Resend verification email</button>}<button className="primary wide">{authMode==='login'?'Sign in with email':'Create account with email'}</button><small>Your nutrition data is private to your account.</small></form></div>;
+ if(isSupabaseConfigured&&!session)return <div className="auth-shell"><form className="auth-card" onSubmit={submitAuth}><span className="logo">F</span><h1>FoodTrack</h1><p>Create an account or sign in with a username/mobile number and password.</p><div className="auth-tabs"><button type="button" className={authMode==='login'?'chosen':''} onClick={()=>{setAuthMode('login');setAuthError('');setAuthMessage('')}}>Sign in</button><button type="button" className={authMode==='signup'?'chosen':''} onClick={()=>{setAuthMode('signup');setAuthError('');setAuthMessage('')}}>Create account</button></div><label>USERNAME OR MOBILE NUMBER</label><input className="field" type="text" autoComplete="username" required minLength="3" maxLength="50" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="Enter username or mobile number"/><label>PASSWORD</label><input className="field" type="password" minLength="6" autoComplete={authMode==='login'?'current-password':'new-password'} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/>{authError&&<p className="auth-error">{authError}</p>}{authMessage&&<p className="auth-message">{authMessage}</p>}<button className="primary wide">{authMode==='login'?'Sign in':'Create account'}</button><small>No email, OTP, or verification required. Keep your password safe; password recovery is not available yet.</small></form></div>;
  return <div className="app">
   <aside className="sidebar"><div className="brand"><span className="logo">F</span><div><b>FoodTrack</b><small>Eat well. Track simply.</small></div></div>
    <nav>{['Today','Food diary','My foods'].map(t=><button key={t} className={tab===t?'nav active':'nav'} onClick={()=>setTab(t)}>{t==='Today'?'◫':t==='Food diary'?'▤':'＋'}　{t}</button>)}</nav>
-   <div className="side-bottom"><div className="tip"><b>Small steps matter.</b><p>Consistent meals help build consistent progress.</p></div>{session&&<div className="account"><small>{session.user.email}</small><button className="theme" onClick={signOut}>Sign out</button></div>}<button className="theme" onClick={()=>setTheme(theme==='light'?'dark':'light')}>{theme==='light'?'☾ Dark':'☀ Light'} mode</button></div>
+   <div className="side-bottom"><div className="tip"><b>Small steps matter.</b><p>Consistent meals help build consistent progress.</p></div>{session&&<div className="account"><small>{session.user.user_metadata?.login_identifier||'Signed in'}</small><button className="theme" onClick={signOut}>Sign out</button></div>}<button className="theme" onClick={()=>setTheme(theme==='light'?'dark':'light')}>{theme==='light'?'☾ Dark':'☀ Light'} mode</button></div>
   </aside>
   <main className="main">{cloudError&&<div className="sync-alert">{cloudError}</div>}{!isSupabaseConfigured&&<div className="sync-alert">Local mode: add Supabase environment variables to enable account sync.</div>}<header className="header"><div><span className="eyebrow">YOUR NUTRITION SPACE</span><h1>{tab==='Today'?'Good food, good progress.':tab}</h1><p>Keep an easy eye on what you eat each day.</p></div><label className="date"><span>TRACKING DATE</span><input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label></header>
   {tab==='My foods'?<section className="panel"><div className="section-head"><div><h2>My custom foods</h2><p>Foods you have added yourself.</p></div><button className="primary" onClick={()=>setModal(true)}>＋ Add custom food</button></div>{customFoods.length?customFoods.map(f=><div className="food-row" key={f.id}><b>{f.name}</b><span>{round(f.kcal)} kcal · {f.p}g protein / {f.base} {f.unit}</span></div>):<div className="empty"><b>No custom foods yet</b><p>Add a food with nutrition values and reuse it later.</p></div>}</section>
