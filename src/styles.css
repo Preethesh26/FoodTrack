@@ -99,3 +99,30 @@ button:active{transform:scale(.97)}
  .panel{border-radius:15px;padding:17px}
  .columns{gap:13px}
 }
+
+/* Mobile modal overflow fix and fresh blue/teal glass visual system */
+.app{--bg:#eef2f7;--surface:rgba(255,255,255,.84);--text:#172033;--muted:#69758b;--line:rgba(120,139,164,.22);--soft:rgba(232,239,248,.78);--accent:#2563eb;--accent-soft:#e7efff;background:radial-gradient(ellipse at 12% 0%,#dce9ff,transparent 35%),radial-gradient(ellipse at 90% 12%,#d9f6ee,transparent 32%),var(--bg)}
+:root[data-theme=dark] .app{--bg:#0c1220;--surface:rgba(23,33,52,.9);--text:#edf4ff;--muted:#9aa9c0;--line:rgba(151,174,207,.17);--soft:rgba(34,48,72,.78);--accent:#68a5ff;--accent-soft:rgba(64,112,190,.2);background:radial-gradient(ellipse at 10% 0%,#172b4d,transparent 38%),radial-gradient(ellipse at 90% 10%,#123b3b,transparent 32%),var(--bg)}
+.sidebar,.panel,.macro,.auth-card,.modal,.water-card{background:var(--surface);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 12px 35px rgba(23,42,77,.07)}
+.sidebar{background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.logo{background:linear-gradient(135deg,#2563eb,#0d9488)}
+.calorie{background:linear-gradient(135deg,#172b4d,#2563eb 70%,#0d9488)}
+.bar i{background:linear-gradient(90deg,#2563eb,#20b7a3)}
+.primary{background:linear-gradient(135deg,#2563eb,#0d9488);box-shadow:0 7px 18px rgba(37,99,235,.2)}
+.nav.active{color:var(--accent);background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.meal-tabs button.chosen,.auth-tabs button.chosen{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.auth-shell{--accent:#2563eb;--accent-soft:#e7efff;background:radial-gradient(ellipse at 15% 10%,#dce9ff,transparent 35%),radial-gradient(ellipse at 85% 90%,#d9f6ee,transparent 35%),#eef2f7}
+:root[data-theme=dark] .auth-shell{--bg:#0c1220;--surface:rgba(23,33,52,.9);--text:#edf4ff;--muted:#9aa9c0;--line:rgba(151,174,207,.17);--soft:#223048;--accent:#68a5ff;--accent-soft:rgba(64,112,190,.2);background:radial-gradient(ellipse at 15% 10%,#172b4d,transparent 35%),radial-gradient(ellipse at 85% 90%,#123b3b,transparent 35%),#0c1220}
+.modal{width:min(520px,calc(100vw - 28px));min-width:0;max-width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden;padding:clamp(18px,4vw,28px);gap:11px}
+.modal>*{min-width:0;max-width:100%}.modal .field{width:100%;min-width:0}
+.custom-grid{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;min-width:0}.custom-grid>div{min-width:0}.custom-grid label{overflow-wrap:anywhere}
+.backdrop{padding:14px;overflow-y:auto;align-items:center}
+.water-card{display:flex;align-items:center;gap:18px;padding:19px 22px;border-radius:18px;margin:0 0 18px}
+.water-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:var(--accent-soft);display:grid;place-items:center;font-size:24px}
+.water-copy{flex:1;min-width:0}.water-copy h2{font-size:24px;margin:5px 0}.water-copy h2 small{font-size:12px;color:var(--muted);font-weight:500}.water-copy p{margin:0;color:var(--muted);font-size:11px}
+.water-track{height:7px;border-radius:20px;background:var(--soft);overflow:hidden;margin-top:10px}.water-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#2563eb,#20b7a3);transition:width .3s ease}
+.water-actions{display:flex;gap:7px;flex-wrap:wrap}.water-actions button:not(.primary),.history-view{border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:9px;padding:10px 12px;font-size:11px;font-weight:700}.water-actions button:disabled{opacity:.4;cursor:not-allowed}
+.history-insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.history-insights>div{padding:15px;border-radius:13px;background:var(--soft);border:1px solid var(--line)}.history-insights b{display:block;font-size:23px;color:var(--accent)}.history-insights small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.diary-search{width:100%;margin-bottom:16px}.history-day{border:1px solid var(--line);border-radius:13px;padding:13px;margin:12px 0;background:color-mix(in srgb,var(--surface) 75%,transparent)}.history-day-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:3px 3px 12px}.history-day-head b{display:block;font-size:12px}.history-day-head small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.history-count{font-size:11px;color:var(--accent);font-weight:750;background:var(--accent-soft);padding:7px 10px;border-radius:20px}
+@media(max-width:560px){.modal{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:18px;border-radius:18px}.custom-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.water-card{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;padding:15px}.water-icon{width:42px;height:42px}.water-actions{grid-column:1/-1}.water-actions button{flex:1}.history-day{padding:10px}}
+@media(max-width:360px){.custom-grid{grid-template-columns:minmax(0,1fr)}}
