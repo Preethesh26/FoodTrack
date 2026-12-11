@@ -126,3 +126,32 @@ button:active{transform:scale(.97)}
 .diary-search{width:100%;margin-bottom:16px}.history-day{border:1px solid var(--line);border-radius:13px;padding:13px;margin:12px 0;background:color-mix(in srgb,var(--surface) 75%,transparent)}.history-day-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:3px 3px 12px}.history-day-head b{display:block;font-size:12px}.history-day-head small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.history-count{font-size:11px;color:var(--accent);font-weight:750;background:var(--accent-soft);padding:7px 10px;border-radius:20px}
 @media(max-width:560px){.modal{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:18px;border-radius:18px}.custom-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.water-card{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;padding:15px}.water-icon{width:42px;height:42px}.water-actions{grid-column:1/-1}.water-actions button{flex:1}.history-day{padding:10px}}
 @media(max-width:360px){.custom-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Profile workspace and balanced mobile navigation */
+.profile-hero{display:flex;align-items:center;gap:18px;padding:25px 28px;border-radius:20px;background:linear-gradient(120deg,#172b4d,#2563eb 68%,#0d9488);color:white;margin-bottom:18px;box-shadow:0 14px 35px #183a6925}
+.profile-hero .eyebrow{color:#b9ddff}.profile-hero h2{font-size:25px;margin:5px 0}.profile-hero p{margin:0;color:#d7e8ff;font-size:12px;line-height:1.5}
+.profile-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:20px;background:#ffffff24;border:1px solid #ffffff42;display:grid;place-items:center;font-size:28px;font-weight:800}
+.profile-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.profile-side{display:grid;gap:14px}.profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.profile-fields>div{display:grid;gap:7px;min-width:0}.profile-fields label{font-size:10px;letter-spacing:.8px;font-weight:800;color:var(--muted)}
+.profile-fields .field{width:100%;min-width:0}
+.weight-card{background:linear-gradient(150deg,var(--surface),var(--accent-soft))}
+.weight-numbers{display:flex;justify-content:space-between;gap:12px;margin:22px 0 12px}.weight-numbers>div{display:grid;gap:4px}.weight-numbers small{font-size:10px;color:var(--muted)}.weight-numbers b{font-size:24px;letter-spacing:-.7px}.weight-numbers b small{font-size:12px}
+.weight-track{height:10px;border-radius:20px;background:var(--soft);overflow:hidden}.weight-track i{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#2563eb,#0d9488);transition:width .4s ease}
+.weight-foot{display:flex;justify-content:space-between;gap:8px;margin:9px 0 13px;font-size:10px;color:var(--muted)}.weight-foot b{color:var(--accent)}
+.target-line{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.target-line:last-child{border-bottom:0}.target-line span{color:var(--muted)}.target-line b{color:var(--text)}
+.water-amount{width:75px;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:9px;padding:9px;font-size:12px}
+.sidebar nav{gap:8px}.nav{display:flex;align-items:center;gap:8px;padding:13px 14px;border-radius:12px}.nav.active{background:var(--accent-soft)}
+@media(max-width:760px){
+ .sidebar{padding:10px 12px 9px}
+ .sidebar nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:5px}
+ .nav{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 3px;white-space:normal;font-size:10px;text-align:center;min-width:0}
+ .nav.active{box-shadow:inset 0 -2px 0 var(--accent)}
+ .profile-grid{grid-template-columns:minmax(0,1fr)}
+ .profile-hero{padding:19px;gap:13px}.profile-avatar{width:52px;height:52px;flex-basis:52px;border-radius:16px}
+ .profile-hero h2{font-size:21px}.profile-fields{gap:11px}
+ .profile-form,.profile-side .panel{padding:16px}
+ .water-actions{display:grid;grid-template-columns:70px 1fr 1fr;width:100%}
+ .water-actions button{min-width:0;padding:10px 7px}
+}
+@media(max-width:390px){.profile-fields{grid-template-columns:minmax(0,1fr)}.water-actions{grid-template-columns:64px 1fr 1fr}}
