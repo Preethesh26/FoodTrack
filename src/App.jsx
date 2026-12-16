@@ -53,11 +53,7 @@ export default function App(){
  const matches=useMemo(()=>foods.filter(f=>(f.name+' '+f.group).toLowerCase().includes(search.toLowerCase())),[foods,search]);
  const day=entries.filter(e=>e.date===date);
  const weekDays=Array.from({length:7},(_,i)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()-6+i);const key=d.toISOString().slice(0,10);const rows=entries.filter(e=>e.date===key);return{date:key,label:d.toLocaleDateString(undefined,{weekday:'short'}),calories:rows.reduce((sum,e)=>sum+Number(e.n.calories||0),0),protein:rows.reduce((sum,e)=>sum+Number(e.n.protein||0),0),count:rows.length}});
- const trackedWeek=weekDays.filter(d=>d.count>0);
- const weeklyCalories=trackedWeek.length?Math.round(trackedWeek.reduce((sum,d)=>sum+d.calories,0)/trackedWeek.length):0;
- const weeklyProtein=trackedWeek.length?Math.round(trackedWeek.reduce((sum,d)=>sum+d.protein,0)/trackedWeek.length):0;
- const calorieGoalDays=GOALS.calories>0?trackedWeek.filter(d=>d.calories>=GOALS.calories*.9&&d.calories<=GOALS.calories*1.1).length:null;
- const proteinGoalDays=GOALS.protein>0?trackedWeek.filter(d=>d.protein>=GOALS.protein).length:null;
+
  const waterMl=Number(waterLog[date]||0);
  const filteredEntries=entries.filter(e=>(e.name+' '+e.meal+' '+e.date).toLowerCase().includes(diarySearch.toLowerCase()));
  const loggedDays=new Set(entries.map(e=>e.date)).size;
@@ -77,6 +73,11 @@ export default function App(){
   ? (profileReady?{calories:suggestedCalories,protein:autoProtein,carbs:Math.round(suggestedCalories*.5/4),fat:Math.round(suggestedCalories*.3/9)}:{calories:0,protein:0,carbs:0,fat:0})
   : {calories:Number(profile.calorieGoal)||0,protein:Number(profile.proteinGoal)||0,carbs:Math.round((Number(profile.calorieGoal)||0)*.5/4),fat:Math.round((Number(profile.calorieGoal)||0)*.3/9)};
  const dailyWaterGoal=profile.targetMode==='auto'?(profileReady?autoWater:0):(Number(profile.waterGoal)||0);
+ const trackedWeek=weekDays.filter(d=>d.count>0);
+ const weeklyCalories=trackedWeek.length?Math.round(trackedWeek.reduce((sum,d)=>sum+d.calories,0)/trackedWeek.length):0;
+ const weeklyProtein=trackedWeek.length?Math.round(trackedWeek.reduce((sum,d)=>sum+d.protein,0)/trackedWeek.length):0;
+ const calorieGoalDays=GOALS.calories>0?trackedWeek.filter(d=>d.calories>=GOALS.calories*.9&&d.calories<=GOALS.calories*1.1).length:null;
+ const proteinGoalDays=GOALS.protein>0?trackedWeek.filter(d=>d.protein>=GOALS.protein).length:null;
  const total=day.reduce((a,e)=>({calories:a.calories+e.n.calories,protein:a.protein+e.n.protein,carbs:a.carbs+e.n.carbs,fat:a.fat+e.n.fat}),{calories:0,protein:0,carbs:0,fat:0});
  const preview=calc(selected,qty);
  const weightProgress=Number(profile.currentWeight)>0&&Number(profile.targetWeight)>Number(profile.currentWeight)?Math.max(0,Math.min(100,(latestWeight-Number(profile.currentWeight))/(Number(profile.targetWeight)-Number(profile.currentWeight))*100)):0;
